@@ -24,3 +24,4 @@ set.termguicolors = true
 
 set.wrap = true
 set.linebreak = true
+set.breakindent = true
