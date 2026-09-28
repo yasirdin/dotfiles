@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Claude Code status line. Receives session JSON on stdin, prints one line.
-# Layout:  Opus high · main* · +156/-23 · ctx 42% · all 5h (14:30) 23% 7d 41% · fable 7d (Tue) 21% · $0.34
+# Layout:  Opus high · main* · +156/-23 · ctx 42% · all 5h (14:30) 23% 7d (Thu) 41% · fable 7d (Tue) 21% · $0.34
 set -o pipefail
 
 input=$(cat)
@@ -17,11 +17,12 @@ while IFS= read -r line; do F+=("$line"); done < <(
     (.rate_limits.five_hour.used_percentage // ""),
     (.rate_limits.five_hour.resets_at // ""),
     (.rate_limits.seven_day.used_percentage // ""),
+    (.rate_limits.seven_day.resets_at // ""),
     (.cost.total_cost_usd // 0),
     (.workspace.current_dir // .cwd // "")'
 )
 model=${F[0]}; effort=${F[1]}; ctx=${F[2]}; five=${F[3]}; five_reset=${F[4]}
-seven=${F[5]}; cost=${F[6]}; cwd=${F[7]}
+seven=${F[5]}; seven_reset=${F[6]}; cost=${F[7]}; cwd=${F[8]}
 
 # --- Solarized truecolor palette (COLORTERM=truecolor) ---
 GRN='133;153;0'; YEL='181;137;0'; RED='220;50;47'
@@ -176,7 +177,10 @@ if [ -n "$five" ]; then
 fi
 if [ -n "$seven" ]; then
   [ -n "$limit" ] && limit="$limit "
-  limit="${limit}$(c "$MUTED" '7d ')$(c "$(pct_color "$(round "$seven")")" "$(round "$seven")%")"
+  limit="${limit}$(c "$MUTED" '7d')"
+  rt=$(upcoming_reset_label "$seven_reset")
+  [ -n "$rt" ] && limit="$limit$(c "$MUTED" " ($rt)")"
+  limit="$limit $(c "$(pct_color "$(round "$seven")")" "$(round "$seven")%")"
 fi
 [ -n "$limit" ] && segments+=("$limit")
 
