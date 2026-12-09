@@ -25,3 +25,12 @@ set.termguicolors = true
 set.wrap = true
 set.linebreak = true
 set.breakindent = true
+
+local function equalize_splits_in_every_tab()
+  local current = vim.api.nvim_get_current_tabpage()
+  vim.cmd('tabdo wincmd =')
+  vim.api.nvim_set_current_tabpage(current)
+end
+
+-- Fires when the surrounding tmux pane is resized
+vim.api.nvim_create_autocmd('VimResized', { callback = equalize_splits_in_every_tab })
