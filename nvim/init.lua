@@ -1,5 +1,6 @@
 -- Load settings first
 require('settings')
+require('tabline')
 
 -- Set leader keys before lazy.nvim
 vim.g.mapleader = ' '
