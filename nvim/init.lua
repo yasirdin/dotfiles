@@ -41,16 +41,14 @@ require('keymaps')
 vim.opt.background = "dark"
 vim.cmd([[colorscheme solarized]])
 
--- Custom highlight overrides (reapplied on colorscheme change)
-vim.api.nvim_create_autocmd('ColorScheme', {
-  callback = function()
-    -- Fix default intro screen highlight (the <Enter> keys)
-    vim.api.nvim_set_hl(0, 'SpecialKey', { fg = '#268bd2', bg = 'NONE' })
-    -- Telescope selection: yellow text on darker background
-    vim.api.nvim_set_hl(0, 'TelescopeSelection', { fg = '#b58900', bg = '#073642', bold = true })
-  end,
-})
+local function apply_highlight_overrides()
+  -- Fix default intro screen highlight (the <Enter> keys)
+  vim.api.nvim_set_hl(0, 'SpecialKey', { fg = '#268bd2', bg = 'NONE' })
+  -- Telescope selection: yellow text on darker background
+  vim.api.nvim_set_hl(0, 'TelescopeSelection', { fg = '#b58900', bg = '#073642', bold = true })
+  -- Red error sign in the statusline; bg becomes the text colour because the statusline is reversed
+  vim.api.nvim_set_hl(0, 'StatusLineDiagnosticError', { bg = '#dc322f', bold = true })
+end
 
--- Apply highlights for initial colorscheme
-vim.api.nvim_set_hl(0, 'SpecialKey', { fg = '#268bd2', bg = 'NONE' })
-vim.api.nvim_set_hl(0, 'TelescopeSelection', { fg = '#b58900', bg = '#073642', bold = true })
+vim.api.nvim_create_autocmd('ColorScheme', { callback = apply_highlight_overrides })
+apply_highlight_overrides()

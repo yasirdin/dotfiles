@@ -20,6 +20,22 @@ return {
             [vim.diagnostic.severity.INFO] = '»',
           },
         },
+        status = {
+          -- Only ✘ is coloured: per-severity colours turn into solid blocks on the reversed statusline
+          format = function(counts)
+            local severity = vim.diagnostic.severity
+            local signs = vim.diagnostic.config().signs.text
+            local red_error_sign = '%#StatusLineDiagnosticError#' .. signs[severity.ERROR] .. '%*'
+            local parts = {}
+            for level = severity.ERROR, severity.HINT do
+              if counts[level] then
+                local sign = level == severity.ERROR and red_error_sign or signs[level]
+                table.insert(parts, sign .. ' ' .. counts[level])
+              end
+            end
+            return table.concat(parts, ' ')
+          end,
+        },
         underline = true,
         update_in_insert = false,
         severity_sort = true,
