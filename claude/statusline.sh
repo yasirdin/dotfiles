@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Claude Code status line. Receives session JSON on stdin, prints one line.
-# Layout:  Opus high · main* · +156/-23 · ctx 42% · all 5h (14:30) 23% 7d (Thu) 41% · fable 7d (Tue) 21% · $0.34
+# Layout:  Opus high · main* · +156/-23 · ctx 42% · $0.34
+# Account-wide usage limits are recorded for tmux/claude-limits.sh to draw once.
 set -o pipefail
 
 input=$(cat)
@@ -39,15 +40,6 @@ pct_color() {
   else printf '%s' "$GRN"; fi
 }
 round() { printf '%.0f' "$1" 2>/dev/null || printf '0'; }
-
-# Prints when a future reset epoch lands (clock within 24h, else weekday);
-# prints nothing for a past epoch, which only ever means stale limit data.
-upcoming_reset_label() {
-  local reset=${1%%.*} now; now=$(date +%s)
-  [ -n "$reset" ] && [ "$reset" -gt "$now" ] 2>/dev/null || return 0
-  if [ $((reset - now)) -lt 86400 ]; then date -r "$reset" +%H:%M 2>/dev/null
-  else date -r "$reset" +%a 2>/dev/null; fi
-}
 
 # The stdin payload only carries the all-model windows; the usage endpoint
 # also reports model-scoped weekly limits. Prints "percent epoch" for Fable.
@@ -108,20 +100,55 @@ share_of_total_ram() {
     '{ if ($1 > 0) printf " (%.0f%%)", 100 * kb * 1024 / $1 }'
 }
 
-# 60s cache; a failed fetch keeps the last known value rather than flickering.
-fable_weekly_cached() {
-  local cache="$HOME/.claude/cache/fable-weekly" now fetched_at value fresh
-  now=$(date +%s); fetched_at=0; value=""
-  [ -r "$cache" ] && read -r fetched_at value < "$cache" 2>/dev/null
-  case $fetched_at in (*[!0-9]*|'') fetched_at=0;; esac
-  if [ $((now - fetched_at)) -ge 60 ]; then
-    fresh=$(fable_weekly_limit)
-    [ -n "$fresh" ] && value=$fresh
-    mkdir -p "${cache%/*}" 2>/dev/null
-    printf '%s %s' "$now" "$value" 2>/dev/null > "$cache"
-  fi
-  printf '%s' "$value"
+LIMITS_DIR="$HOME/.claude/cache/usage-limits"
+FABLE_POLL_SECONDS=300   # the usage endpoint rate limits frequent callers
+RESET_JITTER_SECONDS=60
+
+write_limit_atomically() {
+  local file="$LIMITS_DIR/$1" pct=$2 resets_at=$3
+  printf '%s %s\n' "$pct" "$resets_at" > "$file.$$" && mv -f "$file.$$" "$file"
 }
+
+# Idle sessions re-report old numbers, and usage only grows within a window.
+supersedes_recorded() {
+  local pct=$1 resets_at=$2 recorded_pct=$3 recorded_resets_at=$4
+  local window_shift=$((resets_at - recorded_resets_at))
+  [ "$window_shift" -gt "$RESET_JITTER_SECONDS" ] && return 0
+  [ "$window_shift" -ge "-$RESET_JITTER_SECONDS" ] && [ "$pct" -gt "$recorded_pct" ]
+}
+
+record_session_limit() {
+  local name=$1 pct=$2 resets_at=${3%%.*} recorded_pct=0 recorded_resets_at=0
+  [ -n "$pct" ] && [ -n "$resets_at" ] || return 0
+  pct=$(round "$pct")
+  [ -r "$LIMITS_DIR/$name" ] &&
+    read -r recorded_pct recorded_resets_at < "$LIMITS_DIR/$name"
+  supersedes_recorded "$pct" "$resets_at" "$recorded_pct" "$recorded_resets_at" &&
+    write_limit_atomically "$name" "$pct" "$resets_at"
+}
+
+# mkdir is atomic, so only one session wins each time slot.
+claim_fable_poll() {
+  local slot=$(($(date +%s) / FABLE_POLL_SECONDS)) claim old_claim
+  claim="$LIMITS_DIR/.fable-poll-$slot"
+  mkdir "$claim" 2>/dev/null || return 1
+  for old_claim in "$LIMITS_DIR"/.fable-poll-*; do
+    [ "$old_claim" = "$claim" ] || rmdir "$old_claim" 2>/dev/null
+  done
+  return 0
+}
+
+record_fable_limit() {
+  local pct resets_at
+  claim_fable_poll || return 0
+  read -r pct resets_at <<< "$(fable_weekly_limit)"
+  [ -n "$pct" ] && write_limit_atomically fable "$(round "$pct")" "$resets_at"
+}
+
+mkdir -p "$LIMITS_DIR" 2>/dev/null
+record_session_limit 5h "$five" "$five_reset"
+record_session_limit 7d "$seven" "$seven_reset"
+record_fable_limit
 
 segments=()
 
@@ -167,37 +194,10 @@ if [ -n "$ctx" ]; then
   segments+=("$(c "$MUTED" 'ctx ')$(c "$(pct_color "$cp")" "${cp}%")")
 fi
 
-# 4) Usage limits (Pro/Max only; each window may be absent)
-limit=""
-if [ -n "$five" ]; then
-  limit="$(c "$MUTED" 'all 5h')"
-  rt=$(upcoming_reset_label "$five_reset")
-  [ -n "$rt" ] && limit="$limit$(c "$MUTED" " ($rt)")"
-  limit="$limit $(c "$(pct_color "$(round "$five")")" "$(round "$five")%")"
-fi
-if [ -n "$seven" ]; then
-  [ -n "$limit" ] && limit="$limit "
-  limit="${limit}$(c "$MUTED" '7d')"
-  rt=$(upcoming_reset_label "$seven_reset")
-  [ -n "$rt" ] && limit="$limit$(c "$MUTED" " ($rt)")"
-  limit="$limit $(c "$(pct_color "$(round "$seven")")" "$(round "$seven")%")"
-fi
-[ -n "$limit" ] && segments+=("$limit")
-
-# 4b) Fable's model-scoped weekly limit
-fw=$(fable_weekly_cached)
-fable=${fw%% *}; fable_reset=${fw#* }
-if [ -n "$fable" ]; then
-  fl="$(c "$MUTED" 'fable 7d')"
-  rt=$(upcoming_reset_label "$fable_reset")
-  [ -n "$rt" ] && fl="$fl$(c "$MUTED" " ($rt)")"
-  segments+=("$fl $(c "$(pct_color "$fable")" "$(round "$fable")%")")
-fi
-
-# 5) Session cost
+# 4) Session cost
 segments+=("$(c "$MUTED" "\$$(printf '%.2f' "$cost")")")
 
-# 6) Claude footprints, muted: no severity color because sessions have no
+# 5) Claude footprints, muted: no severity color because sessions have no
 # degradation point of their own (host health lives in the tmux bar).
 usage=$(claude_process_usage)
 if [ -n "$usage" ]; then
