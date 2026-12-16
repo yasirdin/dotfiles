@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# tmux status-right segment: CPU and memory gauges, Solarized severity colors.
-# Both are scaled so 100% marks where performance starts to degrade.
+# tmux status-right segment: CPU, memory and swap, Solarized severity colors.
+# CPU and memory are scaled so 100% marks where performance starts to degrade.
 
 GRN='#859900'; YEL='#b58900'; RED='#dc322f'; MUTED='#586e75'
 
@@ -23,10 +23,21 @@ memory_pressure_pct() {
     '/free percentage/ { gsub("%", "", $2); printf "%.0f", 100 - $2 }'
 }
 
+# An amount, not a percentage: macOS grows the swap total on demand.
+swap_used() {
+  sysctl -n vm.swapusage | awk '{
+    used_mb = $6 + 0
+    if (used_mb >= 1024) printf "%.1fG", used_mb / 1024
+    else                 printf "%.0fM", used_mb
+  }'
+}
+
 cpu=$(cpu_saturation_pct)
 mem=$(memory_pressure_pct)
+swap=$(swap_used)
 
 out=""
 [ -n "$cpu" ] && out="#[fg=$MUTED]cpu #[fg=$(pct_color "$cpu")]${cpu}%"
 [ -n "$mem" ] && out="$out #[fg=$MUTED]mem #[fg=$(pct_color "$mem")]${mem}%"
+[ -n "$swap" ] && out="$out #[fg=$MUTED]swap ${swap}"
 printf '%s' "$out"
