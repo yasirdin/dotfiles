@@ -51,6 +51,10 @@ style = "Italic"
 family = "JetBrainsMono NF"
 style = "Regular"
 
+[font.glyph_offset]
+# Recentres text in the extra line height that font.offset adds above it
+y = 3
+
 [font.offset]
 y = 5
 
