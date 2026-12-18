@@ -29,6 +29,13 @@ row is hidden when Claude isn't open in any tmux pane.
 
 Requires `jq`. Colors target a Solarized theme; truecolor (`COLORTERM=truecolor`).
 
+## Restoring Claude sessions with tmux
+
+tmux-continuum saves the tmux layout every 5 minutes and restores it when the
+server starts. `tmux/save-claude-sessions.sh` adds each pane's conversation ID to
+the save, so Claude panes reopen where they were. Running work, unsent prompts and
+the permission mode are not restored. `prefix + Ctrl-s` saves immediately.
+
 ## themes/solarized-blend.json
 
 Custom Claude Code theme that blends message/prompt backgrounds into the
