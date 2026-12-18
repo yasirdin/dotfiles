@@ -29,8 +29,11 @@ yellow = "#b58900"
 background = "#002b36"
 foreground = "#839496"
 
+[cursor]
+# A one-second cycle, in step with tmux redraws, which restart the blink
+blink_interval = 500
+
 [cursor.style]
-# blink_interval = 100
 blinking = "Always"
 
 [env]

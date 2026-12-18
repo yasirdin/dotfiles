@@ -7,6 +7,17 @@ LIMITS_DIR="$HOME/.claude/cache/usage-limits"
 BAR_WIDTH=24
 SECONDS_PER_DAY=86400
 
+# The status bar redraws every second while Claude works; the limits change far less often.
+CHECK_EVERY_SECONDS=5
+
+due_for_check() {
+  local now last_check
+  now=$(date +%s)
+  last_check=$(tmux show -gqv @claude_limits_checked_at)
+  [ $((now - ${last_check:-0})) -ge "$CHECK_EVERY_SECONDS" ] || return 1
+  tmux set -g @claude_limits_checked_at "$now"
+}
+
 claude_ttys() { ps -axo tty=,comm= | awk '$2 ~ /(^|\/)claude$/ { print "/dev/" $1 }'; }
 pane_ttys() { tmux list-panes -a -F '#{pane_tty}'; }
 
@@ -71,6 +82,8 @@ show_limits_row() {
   set_option_if_changed status 2
 }
 hide_limits_row() { set_option_if_changed status on; }
+
+due_for_check || exit 0
 
 gauges=""
 claude_open_in_any_pane && gauges="$(limit_gauge 5h)$(limit_gauge 7d)$(limit_gauge fable)"

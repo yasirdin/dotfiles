@@ -29,6 +29,24 @@ row is hidden when Claude isn't open in any tmux pane.
 
 Requires `jq`. Colors target a Solarized theme; truecolor (`COLORTERM=truecolor`).
 
+## Claude activity in the tmux window list
+
+```
+ 1 Autopilot ● ● ✓   2 Review ✓   3 Notes
+```
+
+Each Claude pane gets one marker, in pane order. A circle flicking between `●` and
+`○` means Claude is working there; `✓` means it finished while you were in
+another window, and opening the window clears it. Working means Claude is
+replying, read from the spinner it puts at the start of its pane title, or has
+agents or commands running in the background, read every 5 seconds from its
+undocumented session files. An agent silent for 10 minutes counts as stopped,
+since one cut off with its session is never marked finished. The circles follow
+the clock's odd and even seconds. `tmux/claude-window-status.sh` sets the ticks and
+redraws the bar every second while any Claude works (every 5 seconds otherwise),
+so a turn shorter than that may not leave a tick. Alacritty's cursor blinks on a
+one-second cycle to match, since each redraw restarts the blink.
+
 ## Restoring Claude sessions with tmux
 
 tmux-continuum saves the tmux layout every 5 minutes and restores it when the
