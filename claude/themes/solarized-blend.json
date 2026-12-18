@@ -4,6 +4,14 @@
   "overrides": {
     "userMessageBackground": "#002b36",
     "userMessageBackgroundHover": "#073642",
-    "messageActionsBackground": "#073642"
+    "messageActionsBackground": "#073642",
+    "composerSidebarBackground": "#002b36",
+    "selectionBg": "#073642",
+    "diffAdded": "#1b412b",
+    "diffAddedWord": "#3c5c1e",
+    "diffAddedDimmed": "#0d3631",
+    "diffRemoved": "#422d34",
+    "diffRemovedWord": "#6e2f33",
+    "diffRemovedDimmed": "#162c35"
   }
 }
