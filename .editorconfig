@@ -11,7 +11,10 @@ charset = utf-8
 trim_trailing_whitespace = true
 insert_final_newline = true
 
-[*.{js,ts,jsx,tsx,json,yml,yaml,css,scss,html}]
+[*.{js,ts,jsx,tsx,json,yml,yaml,css,scss,html,sh,zsh,lua,jq}]
+indent_size = 2
+
+[.zshrc]
 indent_size = 2
 
 [*.md]

@@ -51,5 +51,6 @@ local function apply_highlight_overrides()
   vim.api.nvim_set_hl(0, 'StatusLineDiagnosticError', { bg = '#dc322f', bold = true })
 end
 
-vim.api.nvim_create_autocmd('ColorScheme', { callback = apply_highlight_overrides })
+local hl_group = vim.api.nvim_create_augroup('UserHighlightOverrides', { clear = true })
+vim.api.nvim_create_autocmd('ColorScheme', { group = hl_group, callback = apply_highlight_overrides })
 apply_highlight_overrides()

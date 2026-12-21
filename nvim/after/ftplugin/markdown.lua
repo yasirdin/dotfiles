@@ -1,3 +1,4 @@
+-- Runs in after/ftplugin/ so $VIMRUNTIME/ftplugin/markdown.vim doesn't overwrite formatlistpat.
 -- Emoji shortcuts: the ; prefix keeps them from firing while typing normal words.
 local emojis = {
   [';done'] = '✅',

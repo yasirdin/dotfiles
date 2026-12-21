@@ -3,9 +3,9 @@ if exists("b:current_syntax")
   finish
 endif
 
-syn match qfFileName "^\S\+\ze\s\+\d\+:" nextgroup=qfLineNr skipwhite
-syn match qfLineNr   "^\d\+:\d*"          nextgroup=@qfType skipwhite
-syn match qfLineNr   "\d\+:\d*" contained nextgroup=@qfType skipwhite
+syn match qfFileName "^.\{-}\ze\s\{2,}\d\+:" nextgroup=qfLineNr skipwhite
+syn match qfLineNr   "^\d\+:\d*"            nextgroup=@qfType skipwhite
+syn match qfLineNr   "\d\+:\d*" contained   nextgroup=@qfType skipwhite
 
 syn keyword qfError   error   contained
 syn keyword qfWarning warning contained

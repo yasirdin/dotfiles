@@ -8,6 +8,6 @@ tmux set -g @copied_to_clipboard "$this_copy"
 sleep "$BADGE_SECONDS"
 
 # Copying again restarts the badge, so only the latest copy may hide it.
-if [ "$(tmux show -gv @copied_to_clipboard)" = "$this_copy" ]; then
+if [ "$(tmux show -gqv @copied_to_clipboard)" = "$this_copy" ]; then
   tmux set -gu @copied_to_clipboard
 fi

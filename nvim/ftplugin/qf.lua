@@ -1,5 +1,5 @@
 -- Wrapped text lines up under the message: breakindent indents by the length of the formatlistpat match
-local optional_path = [[\(\S\+\s\+\)\=]]
+local optional_path = [[\(.\{-}\s\{2,}\)\=]]
 local location = [[\d\+:\d*\s\+]]
 local optional_type = [[\(\(error\|warning\|info\|note\|hint\)\s\+\)\=]]
 

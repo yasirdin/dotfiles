@@ -29,6 +29,12 @@ yellow = "#b58900"
 background = "#002b36"
 foreground = "#839496"
 
+# 236 is the grey Antigravity (agy) puts behind inline code. Matching the
+# background hides it, so inline code reads as coloured text, as in Claude.
+[[colors.indexed_colors]]
+index = 236
+color = "#002b36"
+
 [cursor]
 # A one-second cycle, in step with tmux redraws, which restart the blink
 blink_interval = 500
@@ -74,7 +80,8 @@ dynamic_padding = false
 x = 10
 y = 10
 
+# Send CSI-u Shift+Enter rather than ESC+CR (\u001b\r), which exits Vim insert mode
 [[keyboard.bindings]]
 key = "Return"
 mods = "Shift"
-chars = "\u001b\r"
+chars = "\u001b[13;2u"

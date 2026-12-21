@@ -40,7 +40,9 @@ return {
       -- mini.files only allows one key bound to `close` (`q` above). Add
       -- <Esc> as a second way to quit, set buffer-locally each time an
       -- explorer buffer is created.
+      local mini_group = vim.api.nvim_create_augroup('UserMiniFiles', { clear = true })
       vim.api.nvim_create_autocmd('User', {
+        group = mini_group,
         pattern = 'MiniFilesBufferCreate',
         callback = function(args)
           vim.keymap.set('n', '<Esc>', function()

@@ -14,10 +14,10 @@ return {
       cmp.setup {
         snippet = {
           expand = function(args)
-            require('luasnip').lsp_expand(args.body)
+            luasnip.lsp_expand(args.body)
           end,
         },
-        mapping = {
+        mapping = cmp.mapping.preset.insert({
           ['<C-p>'] = cmp.mapping.select_prev_item(),
           ['<C-n>'] = cmp.mapping.select_next_item(),
           ['<C-d>'] = cmp.mapping.scroll_docs(-4),
@@ -28,7 +28,7 @@ return {
             behavior = cmp.ConfirmBehavior.Replace,
             select = true,
           },
-          ['<Tab>'] = function(fallback)
+          ['<Tab>'] = cmp.mapping(function(fallback)
             if cmp.visible() then
               cmp.select_next_item()
             elseif luasnip.expand_or_jumpable() then
@@ -36,8 +36,8 @@ return {
             else
               fallback()
             end
-          end,
-          ['<S-Tab>'] = function(fallback)
+          end, { 'i', 's' }),
+          ['<S-Tab>'] = cmp.mapping(function(fallback)
             if cmp.visible() then
               cmp.select_prev_item()
             elseif luasnip.jumpable(-1) then
@@ -45,12 +45,12 @@ return {
             else
               fallback()
             end
-          end,
-        },
+          end, { 'i', 's' }),
+        }),
         sources = {
           { name = 'nvim_lsp' },
           { name = 'luasnip' },
-          { name = 'emoji' }
+          { name = 'emoji' },
         },
       }
     end,

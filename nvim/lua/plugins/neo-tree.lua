@@ -39,7 +39,8 @@ return {
       window = {
         position = 'float',
         mappings = {
-          ['<space>'] = 'toggle_node',
+          -- Leave <space> unbound so <leader>t can close the tree while focused inside it
+          ['<space>'] = 'none',
           ['H'] = 'toggle_hidden',    -- live show/hide filtered items
           ['z'] = 'close_all_nodes',  -- collapse everything
           ['Z'] = 'expand_all_nodes', -- expand everything (not bound by default)

@@ -1,6 +1,7 @@
 local set = vim.opt
 
 set.updatetime = 100
+set.autoread = true
 
 set.number = true
 
@@ -16,7 +17,6 @@ set.incsearch = true
 set.ignorecase = true
 set.smartcase = true
 
-set.fileencoding = 'utf-8'
 set.swapfile = false
 
 set.mouse = 'a'
@@ -27,10 +27,19 @@ set.linebreak = true
 set.breakindent = true
 
 local function equalize_splits_in_every_tab()
+  if vim.fn.getcmdwintype() ~= '' then
+    return
+  end
   local current = vim.api.nvim_get_current_tabpage()
-  vim.cmd('tabdo wincmd =')
-  vim.api.nvim_set_current_tabpage(current)
+  pcall(vim.cmd, 'silent! tabdo wincmd =')
+  if vim.api.nvim_tabpage_is_valid(current) then
+    pcall(vim.api.nvim_set_current_tabpage, current)
+  end
 end
 
 -- Fires when the surrounding tmux pane is resized
-vim.api.nvim_create_autocmd('VimResized', { callback = equalize_splits_in_every_tab })
+local resize_group = vim.api.nvim_create_augroup('UserEqualizeSplits', { clear = true })
+vim.api.nvim_create_autocmd('VimResized', {
+  group = resize_group,
+  callback = equalize_splits_in_every_tab,
+})

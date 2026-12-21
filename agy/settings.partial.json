@@ -1,0 +1,10 @@
+{
+  "altScreenMode": "always",
+  "colorScheme": "solarized-blend",
+  "editorMode": "vim",
+  "vimInsertFirst": true,
+  "statusLine": {
+    "type": "command",
+    "command": "~/.gemini/antigravity-cli/statusline.sh"
+  }
+}

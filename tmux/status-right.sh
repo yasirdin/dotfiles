@@ -1,43 +1,67 @@
 #!/usr/bin/env bash
-# tmux status-right segment: CPU, memory and swap, Solarized severity colors.
-# CPU and memory are scaled so 100% marks where performance starts to degrade.
+# tmux status-right segment: CPU, memory and swap, cached for 5s.
 
 GRN='#859900'; YEL='#b58900'; RED='#dc322f'; MUTED='#586e75'
+CACHE_TTL_SECONDS=5
+CACHE_DIR="${TMPDIR:-/tmp}/tmux-status-${UID:-$(id -u)}"
+CACHE_FILE="$CACHE_DIR/status-right"
+NOW=$(date +%s)
 
 pct_color() {
-  local p=${1%%.*}
-  if   [ "${p:-0}" -ge 90 ]; then printf '%s' "$RED"
-  elif [ "${p:-0}" -ge 70 ]; then printf '%s' "$YEL"
+  local pct=${1%%.*}
+  if   [ "${pct:-0}" -ge 90 ]; then printf '%s' "$RED"
+  elif [ "${pct:-0}" -ge 70 ]; then printf '%s' "$YEL"
   else printf '%s' "$GRN"; fi
 }
 
-# 1-minute load average over core count; past 100% threads are queuing.
 cpu_saturation_pct() {
-  sysctl -n vm.loadavg | awk -v cores="$(sysctl -n hw.ncpu)" \
+  sysctl -n vm.loadavg | LC_ALL=C awk -v cores="$(sysctl -n hw.ncpu)" \
     '{ if (cores > 0) printf "%.0f", 100 * $2 / cores }'
 }
 
-# Pressure, not occupancy: at 100% the reclaimable pool is gone, swap begins.
 memory_pressure_pct() {
-  memory_pressure 2>/dev/null | awk -F': *' \
-    '/free percentage/ { gsub("%", "", $2); printf "%.0f", 100 - $2 }'
+  memory_pressure 2>/dev/null | LC_ALL=C awk -F': *' \
+    '/free percentage/ { gsub("%", "", $2); printf "%.0f", 100 - $2; exit }'
 }
 
-# An amount, not a percentage: macOS grows the swap total on demand.
 swap_used() {
-  sysctl -n vm.swapusage | awk '{
+  sysctl -n vm.swapusage | LC_ALL=C awk '{
     used_mb = $6 + 0
     if (used_mb >= 1024) printf "%.1fG", used_mb / 1024
     else                 printf "%.0fM", used_mb
   }'
 }
 
-cpu=$(cpu_saturation_pct)
-mem=$(memory_pressure_pct)
-swap=$(swap_used)
+read_fresh_cache() {
+  local saved_at=0 cached_out=""
+  [ -r "$CACHE_FILE" ] || return 1
+  { IFS= read -r saved_at; IFS= read -r cached_out; } < "$CACHE_FILE"
+  [ $((NOW - ${saved_at:-0})) -lt "$CACHE_TTL_SECONDS" ] && [ -n "$cached_out" ] || return 1
+  printf '%s' "$cached_out"
+}
 
-out=""
-[ -n "$cpu" ] && out="#[fg=$MUTED]cpu #[fg=$(pct_color "$cpu")]${cpu}%"
-[ -n "$mem" ] && out="$out #[fg=$MUTED]mem #[fg=$(pct_color "$mem")]${mem}%"
-[ -n "$swap" ] && out="$out #[fg=$MUTED]swap ${swap}"
-printf '%s' "$out"
+write_cache() {
+  [ -d "$CACHE_DIR" ] || mkdir -p "$CACHE_DIR" 2>/dev/null
+  printf '%s\n%s\n' "$NOW" "$1" > "$CACHE_FILE.$$" 2>/dev/null && mv -f "$CACHE_FILE.$$" "$CACHE_FILE" 2>/dev/null
+}
+
+render_metrics() {
+  local cpu mem swap parts=() part out=""
+  cpu=$(cpu_saturation_pct)
+  mem=$(memory_pressure_pct)
+  swap=$(swap_used)
+
+  [ -n "$cpu" ]  && parts+=("#[fg=$MUTED]cpu #[fg=$(pct_color "$cpu")]${cpu}%")
+  [ -n "$mem" ]  && parts+=("#[fg=$MUTED]mem #[fg=$(pct_color "$mem")]${mem}%")
+  [ -n "$swap" ] && parts+=("#[fg=$MUTED]swap ${swap}")
+
+  for part in "${parts[@]}"; do
+    out="${out:+$out }$part"
+  done
+  printf '%s' "$out"
+}
+
+read_fresh_cache && exit 0
+metrics=$(render_metrics)
+write_cache "$metrics"
+printf '%s' "$metrics"

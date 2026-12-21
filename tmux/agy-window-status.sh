@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Updates pane options behind Antigravity (agy) markers in .tmux.conf.
+source "$(dirname "$(readlink -f "$0")")/window-status.sh" || exit 1
+
+PROCESS_CHECK_EVERY_SECONDS=5
+
+clear_exited_panes() {
+  local ttys pane tty
+  ttys=$(tool_processes agy | awk '{ print $1 }')
+
+  while read -r pane tty; do
+    if ! grep -qxF "$tty" <<< "$ttys"; then
+      set_pane_flag "$pane" @agy_working ""
+    fi
+  done < <(tmux list-panes -a -F '#{pane_id} #{pane_tty}')
+}
+
+due_for_check agy_process "$PROCESS_CHECK_EVERY_SECONDS" && clear_exited_panes
+tick_finished_panes '#{@agy_working}' @agy_was_working @agy_done
+set_redraw_rate

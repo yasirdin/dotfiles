@@ -1,46 +1,41 @@
 return {
   {
     'nvim-telescope/telescope.nvim',
-    dependencies = { 'nvim-lua/plenary.nvim' },
+    dependencies = {
+      'nvim-lua/plenary.nvim',
+      {
+        'nvim-telescope/telescope-fzf-native.nvim',
+        build = 'make',
+      },
+    },
     config = function()
       local map = vim.keymap.set
       local theme = 'ivy'
 
-      map('n', "<leader>f", string.format(":Telescope find_files theme=%s<CR>", theme), { silent = true, desc = 'Find files' })
-      map('n', "<leader>b", string.format(":Telescope buffers theme=%s<CR>", theme), { silent = true, desc = 'Find buffers' })
-      map('n', "<leader>g", string.format(":Telescope live_grep theme=%s<CR>", theme), { silent = true, desc = 'Live grep' })
+      map('n', '<leader>f', string.format('<cmd>Telescope find_files theme=%s<CR>', theme), { silent = true, desc = 'Find files' })
+      map('n', '<leader>b', string.format('<cmd>Telescope buffers theme=%s<CR>', theme), { silent = true, desc = 'Find buffers' })
+      map('n', '<leader>g', string.format('<cmd>Telescope live_grep theme=%s<CR>', theme), { silent = true, desc = 'Live grep' })
 
       require('telescope').setup {
-        defaults = {
-          devicons_enabled = false,
-        },
         pickers = {
-          find_files = {
-            devicons_enabled = false,
-          },
-          buffers = {
-            devicons_enabled = false,
-          },
-          live_grep = {
-            devicons_enabled = false,
-          },
+          find_files = { disable_devicons = true },
+          buffers = { disable_devicons = true },
+          live_grep = { disable_devicons = true },
+          lsp_references = { disable_devicons = true },
+          lsp_definitions = { disable_devicons = true },
+          lsp_implementations = { disable_devicons = true },
         },
         extensions = {
           fzf = {
             fuzzy = true,
             override_generic_sorter = true,
             override_file_sorter = true,
-            case_mode = "smart_case",
-          }
-        }
+            case_mode = 'smart_case',
+          },
+        },
       }
 
-      require('telescope').load_extension('fzf')
+      pcall(require('telescope').load_extension, 'fzf')
     end,
-  },
-
-  {
-    'nvim-telescope/telescope-fzf-native.nvim',
-    build = 'make',
   },
 }

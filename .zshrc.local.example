@@ -1,24 +1,24 @@
-# Template for local-only secrets. Copy to ~/.zshrc.local and fill in real
-# values. ~/.zshrc.local is gitignored and must never be committed.
-#   cp .zshrc.local.example ~/.zshrc.local
+# Template for local-only secrets. Copy to ~/.zshrc.local (mode 600) and
+# uncomment/fill in the values you need. Never commit real credentials.
+#   install -m 600 .zshrc.local.example ~/.zshrc.local
 
 # GitLab. The package-index password below reuses this token, so there is one
 # secret to rotate.
-export GITLAB_USERNAME=your-gitlab-username
-export GITLAB_TOKEN=glpat-xxxxxxxxxxxxxxxxxxxx
+# export GITLAB_USERNAME='your-gitlab-username'
+# export GITLAB_TOKEN='glpat-xxxxxxxxxxxxxxxxxxxx'
 
 # Private PyPI. uv reads UV_INDEX_<NAME>_* where <NAME> is the index name
 # from the project's pyproject.toml, uppercased.
-export PYPI_USERNAME='your.username'
-export PYPI_PASSWORD='your-pypi-token'
-export UV_INDEX_YOURINDEX_USERNAME="$PYPI_USERNAME"
-export UV_INDEX_YOURINDEX_PASSWORD="$GITLAB_TOKEN"
+# export PYPI_USERNAME='your.username'
+# export PYPI_PASSWORD="$GITLAB_TOKEN"
+# export UV_INDEX_YOURINDEX_USERNAME="$PYPI_USERNAME"
+# export UV_INDEX_YOURINDEX_PASSWORD="$PYPI_PASSWORD"
 
 # Snowflake
-export SNOWFLAKE_USER='YOURUSER'
-export SNOWFLAKE_PASSWORD='your-snowflake-password'
-export SNOWFLAKE_ACCOUNT='account.region'
-export SNOWFLAKE_WAREHOUSE='WAREHOUSE'
-export SNOWFLAKE_DATABASE='DATABASE'
-export SNOWFLAKE_SCHEMA='SCHEMA'
-export SNOWFLAKE_ROLE='ROLE'
+# export SNOWFLAKE_USER='YOURUSER'
+# export SNOWFLAKE_PASSWORD='your-snowflake-password'
+# export SNOWFLAKE_ACCOUNT='account.region'
+# export SNOWFLAKE_WAREHOUSE='WAREHOUSE'
+# export SNOWFLAKE_DATABASE='DATABASE'
+# export SNOWFLAKE_SCHEMA='SCHEMA'
+# export SNOWFLAKE_ROLE='ROLE'

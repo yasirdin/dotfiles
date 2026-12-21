@@ -2,8 +2,9 @@ return {
   {
     'neovim/nvim-lspconfig',
     dependencies = {
-      'williamboman/mason.nvim',
-      'williamboman/mason-lspconfig.nvim',
+      'mason-org/mason.nvim',
+      'mason-org/mason-lspconfig.nvim',
+      'hrsh7th/cmp-nvim-lsp',
     },
     config = function()
       -- Configure diagnostics display
@@ -41,35 +42,22 @@ return {
         severity_sort = true,
         float = {
           border = 'rounded',
-          source = 'always',
+          source = true,
           header = '',
           prefix = '',
         },
       })
 
-      -- Mason setup (must be called before lsp config)
-      require('mason').setup()
-      require('mason-lspconfig').setup({
-        ensure_installed = {
-          'pyright',
-          'ruff',
-          'lua_ls',
-          'bashls',
-        },
-        automatic_installation = true,
-      })
+      local ok_cmp, cmp_lsp = pcall(require, 'cmp_nvim_lsp')
+      if ok_cmp then
+        vim.lsp.config('*', {
+          capabilities = cmp_lsp.default_capabilities(),
+        })
+      end
 
-      -- LSP server configurations (Neovim 0.11+ API)
-
-      -- Python type-checking
-      vim.lsp.config('pyright', {})
-
-      -- Python linting via ruff's native LSP. ruff reads each project's
-      -- [tool.ruff] from pyproject.toml automatically, so per-repo lint rules
-      -- surface inline while editing with no rule duplication here. Let pyright
-      -- own hover/definitions.
-      vim.lsp.config('ruff', {})
+      local lsp_group = vim.api.nvim_create_augroup('UserLspConfig', { clear = true })
       vim.api.nvim_create_autocmd('LspAttach', {
+        group = lsp_group,
         callback = function(args)
           local client = vim.lsp.get_client_by_id(args.data.client_id)
           if client and client.name == 'ruff' then
@@ -78,25 +66,28 @@ return {
         end,
       })
 
-      -- Lua (for Neovim config)
       vim.lsp.config('lua_ls', {
         settings = {
           Lua = {
             diagnostics = {
-              globals = { 'vim' },
+              globals = { 'vim', 'MiniFiles' },
             },
           },
         },
       })
 
-      -- Bash
-      vim.lsp.config('bashls', {})
+      require('mason').setup()
+      require('mason-lspconfig').setup({
+        ensure_installed = {
+          'pyright',
+          'ruff',
+          'lua_ls',
+          'bashls',
+        },
+        automatic_enable = false,
+      })
 
-      -- Enable all configured servers
-      vim.lsp.enable('pyright')
-      vim.lsp.enable('ruff')
-      vim.lsp.enable('lua_ls')
-      vim.lsp.enable('bashls')
+      vim.lsp.enable({ 'pyright', 'ruff', 'lua_ls', 'bashls' })
     end,
   },
 }

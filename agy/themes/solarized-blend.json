@@ -1,0 +1,7 @@
+{
+  "name": "solarized-blend",
+  "base": "solarized dark",
+  "colors": {
+    "accent": "#b1b9f9"
+  }
+}

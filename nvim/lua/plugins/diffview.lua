@@ -5,8 +5,17 @@ return {
     { '<leader>vv', '<cmd>DiffviewOpen<CR>', desc = 'Diffview: review working tree' },
     { '<leader>vm', function()
         local head = vim.fn.systemlist('git symbolic-ref --short refs/remotes/origin/HEAD')[1] or ''
-        local base = head:match('^origin/%S+') and head or 'origin/main'
-        vim.cmd('DiffviewOpen ' .. base .. '...HEAD')
+        local base = head:match('^origin/%S+')
+        if not base then
+          for _, candidate in ipairs({ 'origin/main', 'origin/master', 'main', 'master' }) do
+            vim.fn.system({ 'git', 'rev-parse', '--verify', '--quiet', candidate })
+            if vim.v.shell_error == 0 then
+              base = candidate
+              break
+            end
+          end
+        end
+        vim.cmd('DiffviewOpen ' .. (base or 'origin/main') .. '...HEAD')
       end, desc = 'Diffview: review branch vs default' },
     { '<leader>vc', '<cmd>DiffviewClose<CR>', desc = 'Diffview: close' },
     { '<leader>vh', '<cmd>DiffviewFileHistory %<CR>', desc = 'Diffview: history of current file' },

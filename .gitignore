@@ -2,9 +2,10 @@
 *.swo
 *~
 .DS_Store
-.muttrc
 .opencode/
-nvim/plugin
+.claude/
 
-# Local-only secrets — never commit
+# Local-only secrets and machine-specific settings — never commit
 .zshrc.local
+claude/settings.json
+agy/settings.json
