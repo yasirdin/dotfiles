@@ -45,6 +45,7 @@ parse_agy_json() {
         (.vim.mode // ""),
         (.agent_state // ""),
         (.cycle_mode // ""),
+        (((.subagents // []) | any(.status == "running")) or ((.task_count // 0) > 0)),
         quota_rows' 2>/dev/null
   )
 
@@ -55,7 +56,8 @@ parse_agy_json() {
   vim_mode=${fields[4]}
   agent_state=${fields[5]}
   cycle_mode=${fields[6]}
-  quota_rows=("${fields[@]:7}")
+  has_background_work=${fields[7]}
+  quota_rows=("${fields[@]:8}")
 }
 
 record_agy_limits() {
@@ -82,6 +84,7 @@ flag_agy_pane_working() {
   case $agent_state in
     working|tool_use|reviewing) working=1 ;;
   esac
+  [ "$has_background_work" = true ] && working=1
 
   [ -r "$state_file" ] && IFS= read -r prev < "$state_file"
   [ "$prev" = "$working" ] && return 0

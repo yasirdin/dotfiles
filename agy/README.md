@@ -20,7 +20,7 @@ agy   gemini   5h ───────⊣ 0% (01:52)   7d ━──────
 
 ## Activity markers in tmux
 
-`agy/statusline.sh` sets `@agy_working` on the pane whenever `agent_state` is `working`, `tool_use`, or `reviewing`. `tmux/agy-window-status.sh` clears exited panes and tracks `@agy_done` (`✓`) in the status bar and `choose-tree` (`prefix + w` / `prefix + s`).
+`agy/statusline.sh` sets `@agy_working` on the pane whenever `agent_state` is `working`, `tool_use`, or `reviewing`, or while any subagent or background task is running. `tmux/agy-window-status.sh` clears exited panes and tracks `@agy_done` (`✓`) in the status bar and `choose-tree` (`prefix + w` / `prefix + s`).
 
 ## Theme & Settings
 
