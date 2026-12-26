@@ -82,6 +82,7 @@ symlink: backup
 	ln -sf "$(REPO_DIR)/tmux/show-copied-badge.sh" ~/.tmux/show-copied-badge.sh
 	ln -sf "$(REPO_DIR)/tmux/claude-window-status.sh" ~/.tmux/claude-window-status.sh
 	ln -sf "$(REPO_DIR)/tmux/agy-window-status.sh" ~/.tmux/agy-window-status.sh
+	ln -sf "$(REPO_DIR)/tmux/ai-sessions.sh" ~/.tmux/ai-sessions.sh
 	ln -sf "$(REPO_DIR)/tmux/save-claude-sessions.sh" ~/.tmux/save-claude-sessions.sh
 	@if [ ! -f ~/.zshrc.local ]; then \
 		install -m 600 "$(REPO_DIR)/.zshrc.local.example" ~/.zshrc.local; \

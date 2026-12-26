@@ -35,6 +35,7 @@ mark_background_work() {
 
   while read -r pane tty; do
     claude_pids=$(awk -v tty="$tty" '$1 == tty { print $2 }' <<< "$procs")
+    set_pane_flag "$pane" @claude_pane "$claude_pids"
     background=""
     for pid in $claude_pids; do
       if works_in_background "$pid"; then

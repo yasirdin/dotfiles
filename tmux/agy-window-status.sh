@@ -9,7 +9,10 @@ clear_exited_panes() {
   ttys=$(tool_processes agy | awk '{ print $1 }')
 
   while read -r pane tty; do
-    if ! grep -qxF "$tty" <<< "$ttys"; then
+    if grep -qxF "$tty" <<< "$ttys"; then
+      set_pane_flag "$pane" @agy_pane 1
+    else
+      set_pane_flag "$pane" @agy_pane ""
       set_pane_flag "$pane" @agy_working ""
     fi
   done < <(tmux list-panes -a -F '#{pane_id} #{pane_tty}')
