@@ -37,6 +37,9 @@ parse_agy_json() {
         | sort_by(.[0] != "gemini", .[0], .[1] != "5h", .[1])[]
         | @tsv;
 
+      def has_background_work:
+        ((.subagents // []) | any(.status == "running")) or ((.task_count // 0) > 0);
+
       ((.effort.level // .model.effort // "") | tostring) as $effort
       | ((.model.display_name // "?") | tostring | strip_effort($effort)),
         $effort,
@@ -45,7 +48,7 @@ parse_agy_json() {
         (.vim.mode // ""),
         (.agent_state // ""),
         (.cycle_mode // ""),
-        (((.subagents // []) | any(.status == "running")) or ((.task_count // 0) > 0)),
+        has_background_work,
         quota_rows' 2>/dev/null
   )
 

@@ -41,7 +41,10 @@ tool_processes() {
 
 tick_finished_panes() {
   local working_expr=$1 was_opt=$2 done_opt=$3
-  local state_fmt="#{pane_id}|${working_expr}|#{${was_opt}}|#{${done_opt}}|#{&&:#{&&:#{window_active},#{session_attached}},#{||:#{!:#{window_zoomed_flag}},#{pane_active}}}"
+  local window_visible='#{&&:#{window_active},#{session_attached}}'
+  local not_hidden_by_zoom='#{||:#{!:#{window_zoomed_flag}},#{pane_active}}'
+  local pane_visible="#{&&:${window_visible},${not_hidden_by_zoom}}"
+  local state_fmt="#{pane_id}|${working_expr}|#{${was_opt}}|#{${done_opt}}|${pane_visible}"
   local pane working was_working done_flag in_view
 
   while IFS='|' read -r pane working was_working done_flag in_view; do
