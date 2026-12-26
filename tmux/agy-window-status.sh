@@ -14,6 +14,7 @@ clear_exited_panes() {
     else
       set_pane_flag "$pane" @agy_pane ""
       set_pane_flag "$pane" @agy_working ""
+      set_pane_flag "$pane" @agy_blocked ""
     fi
   done < <(tmux list-panes -a -F '#{pane_id} #{pane_tty}')
 }

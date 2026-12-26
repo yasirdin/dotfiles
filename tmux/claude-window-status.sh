@@ -44,9 +44,10 @@ mark_background_work() {
       fi
     done
     set_pane_flag "$pane" @claude_background "$background"
+    [ -z "$claude_pids" ] && set_pane_flag "$pane" @claude_blocked ""
   done < <(tmux list-panes -a -F '#{pane_id} #{pane_tty}')
 }
 
 due_for_check claude_background "$BACKGROUND_CHECK_EVERY_SECONDS" && mark_background_work
-tick_finished_panes '#{E:@claude_working}' @claude_was_working @claude_done
+tick_finished_panes '#{E:@claude_working}' @claude_was_working @claude_done @claude_blocked
 set_redraw_rate

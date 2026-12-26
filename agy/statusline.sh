@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Antigravity (agy) status line. Reads session JSON from stdin, records quota
-# limits for tmux/agy-limits.sh, and flags active panes for tmux.
+# limits for tmux/agy-limits.sh, and updates tmux pane state.
 set -o pipefail
 
 source "$(dirname "$(readlink -f "$0")")/../lib/statusline.sh" || exit 1
@@ -49,6 +49,8 @@ parse_agy_json() {
         (.agent_state // ""),
         (.cycle_mode // ""),
         has_background_work,
+        (.tool_confirmation_pending // false),
+        (.conversation_id // ""),
         quota_rows' 2>/dev/null
   )
 
@@ -60,7 +62,9 @@ parse_agy_json() {
   agent_state=${fields[5]}
   cycle_mode=${fields[6]}
   has_background_work=${fields[7]}
-  quota_rows=("${fields[@]:8}")
+  confirmation_pending=${fields[8]}
+  conversation_id=${fields[9]}
+  quota_rows=("${fields[@]:10}")
 }
 
 record_agy_limits() {
@@ -80,25 +84,36 @@ record_agy_limits() {
   printf '%s' "$limits" > "$AGY_LIMITS_FILE.$$" && mv -f "$AGY_LIMITS_FILE.$$" "$AGY_LIMITS_FILE"
 }
 
-flag_agy_pane_working() {
+set_cached_pane_option() {
   [ -n "$TMUX_PANE" ] || return 0
 
-  local working="" prev="" state_file="$CACHE_DIR/agy-working-${TMUX_PANE#%}"
+  local name=$1 option=$2 value=$3 prev=""
+  local state_file="$CACHE_DIR/agy-${name}-${TMUX_PANE#%}"
+
+  [ -r "$state_file" ] && IFS= read -r prev < "$state_file"
+  [ "$prev" = "$value" ] && return 0
+
+  [ -d "$CACHE_DIR" ] || mkdir -p "$CACHE_DIR" 2>/dev/null
+  printf '%s\n' "$value" > "$state_file" 2>/dev/null
+  if [ -n "$value" ]; then
+    tmux set -p -t "$TMUX_PANE" "$option" "$value" 2>/dev/null
+  else
+    tmux set -p -t "$TMUX_PANE" -u "$option" 2>/dev/null
+  fi
+}
+
+sync_tmux_pane_state() {
+  local working="" blocked=""
   case $agent_state in
     working|tool_use|reviewing) working=1 ;;
   esac
   [ "$has_background_work" = true ] && working=1
+  [ "$confirmation_pending" = true ] && blocked=1
 
-  [ -r "$state_file" ] && IFS= read -r prev < "$state_file"
-  [ "$prev" = "$working" ] && return 0
-
-  [ -d "$CACHE_DIR" ] || mkdir -p "$CACHE_DIR" 2>/dev/null
-  printf '%s\n' "$working" > "$state_file" 2>/dev/null
-  if [ -n "$working" ]; then
-    tmux set -p -t "$TMUX_PANE" @agy_working 1 2>/dev/null
-  else
-    tmux set -p -t "$TMUX_PANE" -u @agy_working 2>/dev/null
-  fi
+  set_cached_pane_option working @agy_working "$working"
+  set_cached_pane_option blocked @agy_blocked "$blocked"
+  [ -n "$conversation_id" ] && set_cached_pane_option conv @agy_conversation "$conversation_id"
+  [ -n "$cwd" ]             && set_cached_pane_option cwd  @agy_cwd "$cwd"
 }
 
 format_footer() {
@@ -134,5 +149,5 @@ print_status_line() {
 
 parse_agy_json
 record_agy_limits
-flag_agy_pane_working
+sync_tmux_pane_state
 print_status_line

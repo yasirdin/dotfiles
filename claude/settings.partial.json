@@ -6,5 +6,18 @@
     "command": "~/.claude/statusline.sh",
     "padding": 0,
     "refreshInterval": 5
+  },
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "permission_prompt|elicitation_dialog",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/mark-blocked.sh"
+          }
+        ]
+      }
+    ]
   }
 }

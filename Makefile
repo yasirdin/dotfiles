@@ -6,7 +6,7 @@ REPO_DIR := $(CURDIR)
         brew-install-ripgrep-fzf brew-install-gh brew-install-node brew-install-nvim brew-install-fonts \
         brew-install-raycast brew-install-leader-key install-opencode install-claude-code install-oh-my-zsh \
         install-nvim-plugins install-python-linters turn-off-macos-dock-bounce enable-key-repeat \
-        configure-claude configure-agy clean clean-nvim verify
+        configure-claude configure-agy clean clean-nvim verify test
 
 # Detect architecture: Apple Silicon vs Intel
 UNAME_M := $(shell uname -m)
@@ -15,6 +15,7 @@ ifeq ($(UNAME_M),arm64)
 else
     HOMEBREW_PREFIX := /usr/local
 endif
+export PATH := $(HOMEBREW_PREFIX)/bin:$(HOMEBREW_PREFIX)/sbin:$(PATH)
 
 all: check-prerequisites brew-installs install-oh-my-zsh symlink install-tmux install-nvim-plugins install-python-linters install-opencode install-claude-code configure-claude configure-agy turn-off-macos-dock-bounce
 	@echo "✓ Setup complete!"
@@ -75,6 +76,7 @@ symlink: backup
 	ln -sfn "$(REPO_DIR)/nvim" ~/.config/nvim
 	ln -sf "$(REPO_DIR)/.amethyst.yml" ~/.amethyst.yml
 	ln -sf "$(REPO_DIR)/claude/statusline.sh" ~/.claude/statusline.sh
+	ln -sf "$(REPO_DIR)/claude/mark-blocked.sh" ~/.claude/mark-blocked.sh
 	ln -sf "$(REPO_DIR)/claude/themes/solarized-blend.json" ~/.claude/themes/solarized-blend.json
 	ln -sf "$(REPO_DIR)/tmux/status-right.sh" ~/.tmux/status-right.sh
 	ln -sf "$(REPO_DIR)/tmux/claude-limits.sh" ~/.tmux/claude-limits.sh
@@ -83,7 +85,10 @@ symlink: backup
 	ln -sf "$(REPO_DIR)/tmux/claude-window-status.sh" ~/.tmux/claude-window-status.sh
 	ln -sf "$(REPO_DIR)/tmux/agy-window-status.sh" ~/.tmux/agy-window-status.sh
 	ln -sf "$(REPO_DIR)/tmux/ai-sessions.sh" ~/.tmux/ai-sessions.sh
+	ln -sf "$(REPO_DIR)/tmux/jump-next-attention.sh" ~/.tmux/jump-next-attention.sh
+	ln -sf "$(REPO_DIR)/tmux/save-ai-sessions.sh" ~/.tmux/save-ai-sessions.sh
 	ln -sf "$(REPO_DIR)/tmux/save-claude-sessions.sh" ~/.tmux/save-claude-sessions.sh
+	ln -sf "$(REPO_DIR)/tmux/save-agy-sessions.sh" ~/.tmux/save-agy-sessions.sh
 	@if [ ! -f ~/.zshrc.local ]; then \
 		install -m 600 "$(REPO_DIR)/.zshrc.local.example" ~/.zshrc.local; \
 		echo "  Created ~/.zshrc.local (0600) from example — uncomment and fill in real secrets"; \
@@ -191,7 +196,7 @@ brew-installs: brew-update brew-install-fonts brew-install-terraform brew-instal
 install-opencode:
 	@if [ ! -x ~/.opencode/bin/opencode ]; then \
 		echo "Installing opencode..."; \
-		curl -fsSL https://opencode.ai/install | bash; \
+		curl -fsSL https://opencode.ai/install | bash -s -- --no-modify-path; \
 	fi
 	@echo "✓ opencode installed"
 	@echo "⚠️  Run 'opencode auth login' to authenticate"
@@ -295,3 +300,7 @@ verify:
 	done; \
 	command -v jq &>/dev/null && echo "✓ jq: OK" || { echo "✗ jq: MISSING"; fail=1; }; \
 	[ "$$fail" -eq 0 ] && echo "✓ Verification complete" || { echo "✗ Verification failed"; exit 1; }
+
+test:
+	@command -v bats &>/dev/null || { echo "bats-core not installed. Run: brew install bats-core" >&2; exit 1; }
+	bats tests/

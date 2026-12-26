@@ -40,21 +40,28 @@ tool_processes() {
 }
 
 tick_finished_panes() {
-  local working_expr=$1 was_opt=$2 done_opt=$3
+  local working_expr=$1 was_opt=$2 done_opt=$3 blocked_opt=${4:-}
   local window_visible='#{&&:#{window_active},#{session_attached}}'
   local not_hidden_by_zoom='#{||:#{!:#{window_zoomed_flag}},#{pane_active}}'
   local pane_visible="#{&&:${window_visible},${not_hidden_by_zoom}}"
-  local state_fmt="#{pane_id}|${working_expr}|#{${was_opt}}|#{${done_opt}}|${pane_visible}"
-  local pane working was_working done_flag in_view
+  local blocked_expr=""
+  [ -n "$blocked_opt" ] && blocked_expr="#{${blocked_opt}}"
+  local state_fmt="#{pane_id}|${working_expr}|#{${was_opt}}|#{${done_opt}}|${blocked_expr}|${pane_visible}"
+  local pane working was_working done_flag blocked_flag in_view
 
-  while IFS='|' read -r pane working was_working done_flag in_view; do
+  while IFS='|' read -r pane working was_working done_flag blocked_flag in_view; do
     [ "$in_view" = 1 ] || in_view=""
     [ "$working" = 1 ] || working=""
 
     if [ -n "$in_view" ]; then
       [ -n "$done_flag" ] && tmux set -p -t "$pane" -u "$done_opt"
-    elif [ -n "$was_working" ] && [ -z "$working" ] && [ -z "$done_flag" ]; then
+      [ -n "$blocked_opt" ] && [ -n "$blocked_flag" ] && tmux set -p -t "$pane" -u "$blocked_opt"
+    elif [ -n "$was_working" ] && [ -z "$working" ] && [ -z "$done_flag" ] && [ -z "$blocked_flag" ]; then
       tmux set -p -t "$pane" "$done_opt" 1
+    fi
+
+    if [ -n "$working" ] && [ -n "$blocked_opt" ] && [ -n "$blocked_flag" ]; then
+      tmux set -p -t "$pane" -u "$blocked_opt"
     fi
 
     if [ "$was_working" != "$working" ]; then

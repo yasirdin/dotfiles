@@ -54,6 +54,7 @@ fi
 export FZF_DEFAULT_OPTS="--color=bg+:#073642"
 
 if (( $+commands[terraform] )); then
+  (( $+functions[compdef] )) || { autoload -Uz compinit && compinit; }
   autoload -U +X bashcompinit && bashcompinit
   complete -o nospace -C "${commands[terraform]}" terraform
 fi

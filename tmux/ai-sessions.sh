@@ -5,6 +5,7 @@ set -o pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 export SHELL="/bin/sh"
 
+RED=$'\033[38;2;220;50;47m'
 YEL=$'\033[38;2;181;137;0m'
 GRN=$'\033[38;2;133;153;0m'
 CYAN=$'\033[38;2;42;161;152m'
@@ -12,21 +13,23 @@ MUTED=$'\033[38;2;88;110;117m'
 RESET=$'\033[0m'
 
 list_ai_panes() {
-  local pane_fmt='#{pane_id}	#{session_name}	#{session_attached}	#{window_index}	#{window_name}	#{@claude_pane}	#{@agy_pane}	#{E:@agent_working}	#{E:@agent_done}	#{E:@agent_flipping_circle}	#{pane_title}'
+  local pane_fmt='#{pane_id}	#{session_name}	#{session_attached}	#{window_index}	#{window_name}	#{@claude_pane}	#{@agy_pane}	#{E:@agent_blocked}	#{E:@agent_working}	#{E:@agent_done}	#{E:@agent_flipping_circle}	#{pane_title}'
 
   tmux list-panes -a -F "$pane_fmt" 2>/dev/null | LC_ALL=C awk -F '\t' \
-    -v yel="$YEL" -v grn="$GRN" -v cyan="$CYAN" -v muted="$MUTED" -v reset="$RESET" '
+    -v red="$RED" -v yel="$YEL" -v grn="$GRN" -v cyan="$CYAN" -v muted="$MUTED" -v reset="$RESET" '
     {
       tool = ($6 == "1") ? "claude" : (($7 == "1") ? "agy" : "")
       if (tool == "") next
 
       pane_id = $1; sess = $2; attached = ($3 == "1"); widx = $4; wname = $5
-      working = ($8 == "1"); done = ($9 == "1"); circle = $10; title = $11
+      blocked = ($8 == "1"); working = ($9 == "1"); done = ($10 == "1")
+      circle = $11; title = $12
       sub(/^(◐|◓|◑|◒|✳) +/, "", title)
 
-      if (working)   { rank = 1; badge = yel circle " working" reset }
-      else if (done) { rank = 2; badge = grn "✓ done   " reset }
-      else           { rank = 3; badge = muted "· idle   " reset }
+      if (blocked)   { rank = 1; badge = red "! blocked" reset }
+      else if (working) { rank = 2; badge = yel circle " working" reset }
+      else if (done) { rank = 3; badge = grn "✓ done   " reset }
+      else           { rank = 4; badge = muted "· idle   " reset }
 
       loc = attached ? (widx ":" wname) : ("[" sess "] " widx ":" wname)
       line = sprintf("%s\t%s   %s%-6s%s   %-22s   %s%s%s",
@@ -34,7 +37,7 @@ list_ai_panes() {
       bucket[rank] = bucket[rank] line "\n"
     }
     END {
-      for (r = 1; r <= 3; r++) printf "%s", bucket[r]
+      for (r = 1; r <= 4; r++) printf "%s", bucket[r]
     }'
 }
 
