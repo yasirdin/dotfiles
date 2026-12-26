@@ -13,8 +13,9 @@ make all
 ## Useful Targets
 
 - `make symlink` — backs up existing non-symlink configs and links dotfiles + tmux/Claude scripts; creates `~/.zshrc.local` (`0600`) from `.zshrc.local.example`
-- `make configure-claude` / `make configure-agy` — non-destructively merges tracked settings into local `settings.json` via `claude/merge-settings.jq`
+- `make configure-claude` / `make configure-agy` — non-destructively merges tracked settings into local `settings.json` via `lib/merge-settings.jq`
 - `make install-nvim-plugins` — restores pinned plugin versions from `nvim/lazy-lock.json` (pass `NVIM_UPDATE=1` to update)
+- `make test` — runs the `bats-core` test suite in an isolated temp `$HOME` and tmux server
 - `make verify` — checks symlinks, script syntax, Neovim modules, tmux plugins, and `jq`
 - `make enable-key-repeat` — disables macOS press-and-hold and sets fast key repeat
 

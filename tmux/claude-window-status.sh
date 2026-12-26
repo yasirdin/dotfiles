@@ -49,5 +49,5 @@ mark_background_work() {
 }
 
 due_for_check claude_background "$BACKGROUND_CHECK_EVERY_SECONDS" && mark_background_work
-tick_finished_panes '#{E:@claude_working}' @claude_was_working @claude_done @claude_blocked
+tick_finished_panes '#{E:@claude_working}' @claude_was_working @claude_done @claude_blocked clear_blocked
 set_redraw_rate

@@ -97,7 +97,7 @@ symlink: backup
 
 # settings.json holds account-specific secrets, so it isn't tracked; we merge
 # only the sharable keys from settings.partial.json into it. See
-# claude/merge-settings.jq for how hooks are preserved rather than replaced.
+# lib/merge-settings.jq for how hooks are preserved rather than replaced.
 configure-claude: check-jq
 	@echo "Configuring Claude Code (merging tracked prefs)..."
 	@set -euo pipefail; \
@@ -277,7 +277,13 @@ verify:
 	@set -euo pipefail; \
 	echo "Verifying setup..."; \
 	fail=0; \
-	for link in ~/.zshrc ~/.tmux.conf ~/.config/alacritty ~/.config/nvim ~/.claude/statusline.sh; do \
+	for link in \
+		~/.zshrc ~/.tmux.conf ~/.amethyst.yml ~/.config/alacritty ~/.config/nvim \
+		~/.claude/statusline.sh ~/.claude/mark-blocked.sh ~/.claude/themes/solarized-blend.json \
+		~/.tmux/status-right.sh ~/.tmux/claude-limits.sh ~/.tmux/agy-limits.sh \
+		~/.tmux/show-copied-badge.sh ~/.tmux/claude-window-status.sh ~/.tmux/agy-window-status.sh \
+		~/.tmux/ai-sessions.sh ~/.tmux/jump-next-attention.sh \
+		~/.tmux/save-ai-sessions.sh ~/.tmux/save-claude-sessions.sh ~/.tmux/save-agy-sessions.sh; do \
 		if [ -L "$$link" ] && [ -e "$$link" ]; then echo "✓ $$link: OK"; \
 		else echo "✗ $$link: MISSING OR BROKEN"; fail=1; fi; \
 	done; \

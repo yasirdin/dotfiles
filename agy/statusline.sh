@@ -88,7 +88,8 @@ set_cached_pane_option() {
   [ -n "$TMUX_PANE" ] || return 0
 
   local name=$1 option=$2 value=$3 prev=""
-  local state_file="$CACHE_DIR/agy-${name}-${TMUX_PANE#%}"
+  local tmux_pid=${TMUX#*,}; tmux_pid=${tmux_pid%%,*}
+  local state_file="$CACHE_DIR/agy-${name}-${tmux_pid:-0}-${TMUX_PANE#%}"
 
   [ -r "$state_file" ] && IFS= read -r prev < "$state_file"
   [ "$prev" = "$value" ] && return 0

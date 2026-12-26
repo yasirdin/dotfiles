@@ -25,13 +25,13 @@ claude   5h ━━━━━━────────────────�
 
 ## Activity markers in tmux
 
-`tmux/claude-window-status.sh` tracks replying panes (spinner in pane title) and background shell/subagent work (from `~/.claude/sessions/<pid>.json`) to show flickering `●`/`○` and `✓` markers in the status bar and `choose-tree` (`prefix + w` / `prefix + s`).
+`tmux/claude-window-status.sh` tracks replying panes (spinner in pane title) and background shell/subagent work (from `~/.claude/sessions/<pid>.json`), while `claude/mark-blocked.sh` (registered via the `Notification` hook) flags panes waiting on permission or user input (`!`). Markers appear in the status bar, `choose-tree` (`prefix + w` / `prefix + s`), the AI sessions popout (`prefix + A`), and `prefix + Tab` (jump to next blocked or done pane).
 
 ## Restoring Claude sessions with tmux
 
-`tmux/save-claude-sessions.sh` (hooked into `tmux-resurrect` / `tmux-continuum`) adds each Claude pane's conversation ID to the saved layout so panes reopen where they were.
+`tmux/save-claude-sessions.sh` (dispatched by `tmux/save-ai-sessions.sh` via `tmux-resurrect` / `tmux-continuum`) adds each Claude pane's conversation ID to the saved layout so panes reopen where they were.
 
 ## Install
 
-- `make symlink` links `claude/statusline.sh`, `claude/themes/solarized-blend.json`, and `tmux/claude-*.sh`.
+- `make symlink` links `claude/statusline.sh`, `claude/mark-blocked.sh`, `claude/themes/solarized-blend.json`, and `tmux/*.sh`.
 - `make configure-claude` merges `claude/settings.partial.json` into `~/.claude/settings.json` via `lib/merge-settings.jq`.
