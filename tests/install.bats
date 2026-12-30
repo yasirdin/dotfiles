@@ -24,7 +24,7 @@ teardown() {
     "$MOCK_HOME/.tmux/status-right.sh"
     "$MOCK_HOME/.tmux/claude-limits.sh"
     "$MOCK_HOME/.tmux/agy-limits.sh"
-    "$MOCK_HOME/.tmux/show-copied-badge.sh"
+    "$MOCK_HOME/.tmux/toast.sh"
     "$MOCK_HOME/.tmux/claude-window-status.sh"
     "$MOCK_HOME/.tmux/agy-window-status.sh"
     "$MOCK_HOME/.tmux/ai-sessions.sh"

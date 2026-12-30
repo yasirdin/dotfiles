@@ -81,7 +81,7 @@ symlink: backup
 	ln -sf "$(REPO_DIR)/tmux/status-right.sh" ~/.tmux/status-right.sh
 	ln -sf "$(REPO_DIR)/tmux/claude-limits.sh" ~/.tmux/claude-limits.sh
 	ln -sf "$(REPO_DIR)/tmux/agy-limits.sh" ~/.tmux/agy-limits.sh
-	ln -sf "$(REPO_DIR)/tmux/show-copied-badge.sh" ~/.tmux/show-copied-badge.sh
+	ln -sf "$(REPO_DIR)/tmux/toast.sh" ~/.tmux/toast.sh
 	ln -sf "$(REPO_DIR)/tmux/claude-window-status.sh" ~/.tmux/claude-window-status.sh
 	ln -sf "$(REPO_DIR)/tmux/agy-window-status.sh" ~/.tmux/agy-window-status.sh
 	ln -sf "$(REPO_DIR)/tmux/ai-sessions.sh" ~/.tmux/ai-sessions.sh
@@ -281,7 +281,7 @@ verify:
 		~/.zshrc ~/.tmux.conf ~/.amethyst.yml ~/.config/alacritty ~/.config/nvim \
 		~/.claude/statusline.sh ~/.claude/mark-blocked.sh ~/.claude/themes/solarized-blend.json \
 		~/.tmux/status-right.sh ~/.tmux/claude-limits.sh ~/.tmux/agy-limits.sh \
-		~/.tmux/show-copied-badge.sh ~/.tmux/claude-window-status.sh ~/.tmux/agy-window-status.sh \
+		~/.tmux/toast.sh ~/.tmux/claude-window-status.sh ~/.tmux/agy-window-status.sh \
 		~/.tmux/ai-sessions.sh ~/.tmux/jump-next-attention.sh \
 		~/.tmux/save-ai-sessions.sh ~/.tmux/save-claude-sessions.sh ~/.tmux/save-agy-sessions.sh; do \
 		if [ -L "$$link" ] && [ -e "$$link" ]; then echo "✓ $$link: OK"; \

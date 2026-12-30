@@ -16,11 +16,18 @@ find_next_attention_pane() {
       }'
 }
 
+nothing_waiting_notice() {
+  local working
+  working=$(tmux list-panes -a -F '#{E:@agent_working}' 2>/dev/null | grep -cx 1)
+  if [ "$working" -gt 0 ]; then printf 'Nothing waiting on you, %s still working' "$working"
+  else printf 'No AI panes waiting on you'; fi
+}
+
 target=$(find_next_attention_pane)
 if [ -n "$target" ]; then
   tmux switch-client -t "$target" 2>/dev/null || true
   tmux select-window -t "$target"
   tmux select-pane -t "$target"
 else
-  tmux display-message "No AI panes waiting on you"
+  "$(dirname "$(readlink -f "$0")")/toast.sh" "$(nothing_waiting_notice)"
 fi
