@@ -87,6 +87,7 @@ claim_fable_poll_slot() {
     old_slot=${old_claim##*.fable-poll-}
     [[ "$old_slot" =~ ^[0-9]+$ ]] && [ "$old_slot" -lt "$slot" ] && rmdir "$old_claim" 2>/dev/null
   done
+  return 0
 }
 
 poll_fable_limit_async() {
