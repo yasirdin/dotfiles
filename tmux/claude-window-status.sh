@@ -18,15 +18,15 @@ has_running_agent() {
   return 1
 }
 
-works_in_background() {
-  local claude_pid=$1 status="" session_id="" process_started=0
+has_running_subagent() {
+  local claude_pid=$1 session_id="" process_started=0
   local session_file="$CLAUDE_DIR/sessions/$claude_pid.json"
   [ -r "$session_file" ] || return 1
 
-  IFS='|' read -r status session_id process_started < <(jq -r \
-    '[(.status // ""), (.sessionId // ""), ((.startedAt // 0) / 1000 | floor | tostring)] | join("|")' \
+  IFS='|' read -r session_id process_started < <(jq -r \
+    '[(.sessionId // ""), ((.startedAt // 0) / 1000 | floor | tostring)] | join("|")' \
     "$session_file" 2>/dev/null)
-  [ "$status" = shell ] || has_running_agent "$session_id" "$process_started"
+  has_running_agent "$session_id" "$process_started"
 }
 
 mark_background_work() {
@@ -38,7 +38,7 @@ mark_background_work() {
     set_pane_flag "$pane" @claude_pane "$claude_pids"
     background=""
     for pid in $claude_pids; do
-      if works_in_background "$pid"; then
+      if has_running_subagent "$pid"; then
         background=1
         break
       fi

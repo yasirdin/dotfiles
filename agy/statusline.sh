@@ -37,8 +37,8 @@ parse_agy_json() {
         | sort_by(.[0] != "gemini", .[0], .[1] != "5h", .[1])[]
         | @tsv;
 
-      def has_background_work:
-        ((.subagents // []) | any(.status == "running")) or ((.task_count // 0) > 0);
+      def has_running_subagent:
+        ((.subagents // []) | any(.status == "running"));
 
       ((.effort.level // .model.effort // "") | tostring) as $effort
       | ((.model.display_name // "?") | tostring | strip_effort($effort)),
@@ -48,7 +48,7 @@ parse_agy_json() {
         (.vim.mode // ""),
         (.agent_state // ""),
         (.cycle_mode // ""),
-        has_background_work,
+        has_running_subagent,
         (.tool_confirmation_pending // false),
         (.conversation_id // ""),
         quota_rows' 2>/dev/null
@@ -61,7 +61,7 @@ parse_agy_json() {
   vim_mode=${fields[4]}
   agent_state=${fields[5]}
   cycle_mode=${fields[6]}
-  has_background_work=${fields[7]}
+  has_running_subagent=${fields[7]}
   confirmation_pending=${fields[8]}
   conversation_id=${fields[9]}
   quota_rows=("${fields[@]:10}")
@@ -108,7 +108,7 @@ sync_tmux_pane_state() {
   case $agent_state in
     working|tool_use|reviewing) working=1 ;;
   esac
-  [ "$has_background_work" = true ] && working=1
+  [ "$has_running_subagent" = true ] && working=1
   [ "$confirmation_pending" = true ] && blocked=1
 
   set_cached_pane_option working @agy_working "$working"

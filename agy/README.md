@@ -20,7 +20,7 @@ agy   gemini   5h ───────⊣ 0% (01:52)   7d ━──────
 
 ## Activity markers & session restore in tmux
 
-`agy/statusline.sh` sets `@agy_working` while `agent_state` is `working`, `tool_use`, or `reviewing` (or while subagents/tasks are running), `@agy_blocked` (`!`) while `tool_confirmation_pending` is true, and `@agy_conversation` / `@agy_cwd` for session restore.
+`agy/statusline.sh` sets `@agy_working` while `agent_state` is `working`, `tool_use`, or `reviewing` (or while subagents are running), `@agy_blocked` (`!`) while `tool_confirmation_pending` is true, and `@agy_conversation` / `@agy_cwd` for session restore.
 
 - `tmux/agy-window-status.sh` clears exited panes and tracks `@agy_done` (`✓`) in the status bar, `choose-tree` (`prefix + w` / `prefix + s`), the AI sessions popout (`prefix + A`), and `prefix + Tab` (jump to next blocked or done pane).
 - `tmux/save-agy-sessions.sh` (dispatched by `tmux/save-ai-sessions.sh` via `tmux-resurrect` / `tmux-continuum`) rewrites saved `agy` panes to `agy --resume <conversation_id>` in their saved working directory.

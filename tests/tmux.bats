@@ -48,6 +48,22 @@ teardown() {
   [ "$(tmux -L "$TMUX_SOCKET" show-option -p -t "$pane_id" -qv @agy_cwd)" = "$REPO_DIR" ]
 }
 
+@test "agy statusline ignores background tasks when idle but marks running subagents" {
+  local pane_id tmux_socket_path
+  pane_id="$(tmux -L "$TMUX_SOCKET" list-panes -t main -F '#{pane_id}' | head -n 1)"
+  tmux_socket_path="$(tmux -L "$TMUX_SOCKET" display-message -p '#{socket_path}')"
+
+  local idle_with_server="{\"model\":{\"display_name\":\"Gemini\"},\"workspace\":{\"current_dir\":\"$REPO_DIR\"},\"agent_state\":\"idle\",\"task_count\":2}"
+  run env TMUX="${tmux_socket_path},1,0" TMUX_PANE="$pane_id" bash -c "printf '%s' '$idle_with_server' | '$REPO_DIR/agy/statusline.sh'"
+  [ "$status" -eq 0 ]
+  [ -z "$(tmux -L "$TMUX_SOCKET" show-option -p -t "$pane_id" -qv @agy_working)" ]
+
+  local idle_with_subagent="{\"model\":{\"display_name\":\"Gemini\"},\"workspace\":{\"current_dir\":\"$REPO_DIR\"},\"agent_state\":\"idle\",\"subagents\":[{\"status\":\"running\"}]}"
+  run env TMUX="${tmux_socket_path},1,0" TMUX_PANE="$pane_id" bash -c "printf '%s' '$idle_with_subagent' | '$REPO_DIR/agy/statusline.sh'"
+  [ "$status" -eq 0 ]
+  [ "$(tmux -L "$TMUX_SOCKET" show-option -p -t "$pane_id" -qv @agy_working)" = "1" ]
+}
+
 @test "save-agy-sessions.sh rewrites agy panes in tmux-resurrect layout" {
   local pane_id
   pane_id="$(tmux -L "$TMUX_SOCKET" list-panes -t main -F '#{pane_id}' | head -n 1)"

@@ -25,7 +25,7 @@ claude   5h ━━━━━━────────────────�
 
 ## Activity markers in tmux
 
-`tmux/claude-window-status.sh` tracks replying panes (spinner in pane title) and background shell/subagent work (from `~/.claude/sessions/<pid>.json`), while `claude/mark-blocked.sh` (registered via the `Notification` hook) flags panes waiting on permission or user input (`!`). Markers appear in the status bar, `choose-tree` (`prefix + w` / `prefix + s`), the AI sessions popout (`prefix + A`), and `prefix + Tab` (jump to next blocked or done pane).
+`tmux/claude-window-status.sh` tracks replying panes (spinner in pane title) and running subagents (from `~/.claude/sessions/<pid>.json`), while `claude/mark-blocked.sh` (registered via the `Notification` hook) flags panes waiting on permission or user input (`!`). Markers appear in the status bar, `choose-tree` (`prefix + w` / `prefix + s`), the AI sessions popout (`prefix + A`), and `prefix + Tab` (jump to next blocked or done pane).
 
 ## Restoring Claude sessions with tmux
 
